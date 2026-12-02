@@ -141,9 +141,10 @@ export class MapInput {
           if (Math.hypot(p.x - press.start.x, p.y - press.start.y) > 6) press.moved = true
           if (press.mode === "rotate" && press.moved) scene.rotate((p.x - press.last.x) * 0.006, (p.y - press.last.y) * 0.004)
           if (press.mode === "pan" && press.moved) scene.pan(p.x - press.last.x, p.y - press.last.y)
-          // Dragging from a held stroke draws a new one: the held one is dropped.
+          // Dragging from a held stroke draws a new one: the held one is dropped, and this stroke stays.
           if (press.deferred && press.moved) {
-            this.cancelStroke()
+            this.held = null
+            ui.dragFrom = null
             press.deferred = false
             ui.gestures.push({ type: "press", at: scene.groundAt(press.start.x, press.start.y) })
           }
@@ -298,7 +299,7 @@ export class MapInput {
     const canvas = this.scene.canvas
     const box = canvas.getBoundingClientRect()
     if (p.x < box.left || p.y < box.top || p.x > box.right || p.y > box.bottom) return true
-    return document.elementFromPoint(p.x, p.y) !== canvas
+    return !Object.is(document.elementFromPoint(p.x, p.y), canvas)
   }
   /** Lays the held stroke. */
   confirmStroke() {
