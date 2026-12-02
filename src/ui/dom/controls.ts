@@ -45,6 +45,8 @@ export interface Controls {
   readonly openShare: () => void
   /** Opens the menu the language is chosen in, at the button that asked. */
   readonly openLanguage: (at: HTMLElement) => void
+  /** Photo mode: the town alone, framed, for pictures and films (see `screens/photo.ts`). */
+  readonly openPhoto: () => void
   readonly showReckoning: (open: boolean) => void
   /** Asks before something that replaces the town: save first, go ahead, or stay. */
   readonly confirmLeave: (ask: LeaveAsk, run: () => void) => void

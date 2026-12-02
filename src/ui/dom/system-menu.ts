@@ -1,7 +1,7 @@
 /**
- * Share, the guide, save, load, new town, and the language: a row of icons
- * in the bottom right (folded into one menu on a phone). Founding or loading
- * replaces the town, so each asks first.
+ * Share, photo mode, the guide, save, load, new town, and the language: a row
+ * of icons in the bottom right (folded into one menu on a phone). Founding or
+ * loading replaces the town, so each asks first.
  */
 import type { Catalog } from "../../i18n/index.ts"
 import type { Interaction, Stats } from "../../view/contracts.ts"
@@ -17,7 +17,7 @@ export const createSystemMenu = (
   persistence: () => { readonly save: () => string | null; readonly load: () => { readonly said: string } },
   resetCamera: () => void,
   fold: () => Fold | null,
-  controls: Pick<Controls, "toast" | "confirmLeave" | "openCharter" | "openShare" | "openLanguage" | "setFold">
+  controls: Pick<Controls, "toast" | "confirmLeave" | "openCharter" | "openShare" | "openLanguage" | "openPhoto" | "setFold">
 ) => {
   const said = t.page.system
   const system = el("div", "system")
@@ -29,6 +29,7 @@ export const createSystemMenu = (
     system.append(button)
   }
   action("share", said.share, () => controls.openShare())
+  action("picture", { label: "photo", tip: "Photo mode: the town alone, framed for a post, with camera moves, pictures, and films (V)" }, () => controls.openPhoto())
   // The guide, on or off (it is on for a new mayor).
   const guideButton = el("button", "guide-toggle")
   guideButton.title = said.guide.tip

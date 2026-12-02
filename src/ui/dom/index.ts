@@ -29,6 +29,7 @@ import { townHistory } from "./panels/town.ts"
 import { createCharter } from "./screens/charter.ts"
 import { createLanguage } from "./screens/language.ts"
 import { createConfirm } from "./screens/confirm.ts"
+import { createPhoto, type PhotoCamera } from "./screens/photo.ts"
 import { createReckoning } from "./screens/reckoning.ts"
 import { createShare } from "./screens/share.ts"
 import { createVisit } from "./screens/visit.ts"
@@ -65,6 +66,8 @@ export interface MapPort<Camera> {
   readonly reset: () => void
   /** Follows the tool once a frame (the cursor, a held stroke). */
   readonly sync: () => void
+  /** Photo mode's camera: the map only looks, and flies camera moves. */
+  readonly photo: PhotoCamera
 }
 
 /**
@@ -169,6 +172,7 @@ export const createDomUi = <Camera>(
     openCharter: (cancellable) => charter.open(cancellable),
     openShare: () => void share.open(),
     openLanguage: (at) => language.open(at),
+    openPhoto: () => photo.open(),
     showReckoning: (open) => reckoning.show(open),
     confirmLeave: (ask, run) => confirm.ask(ask, run)
   }
@@ -197,6 +201,8 @@ export const createDomUi = <Camera>(
       toast.showing() || document.querySelector(".dialog.open") !== null,
     away: () => ui.founding || visit.visiting()
   })
+  // Photo mode opens over a town being played or watched, never over a sheet.
+  const photo = createPhoto(ui, stats, map, () => ui.founding || document.querySelector(".dialog.open") !== null, controls)
   const tooltip = el("div", "tooltip")
   // A phone's buttons for what stays folded away: the guide and the map views.
   const foldButtons = el("div", "fold-buttons")
@@ -213,7 +219,7 @@ export const createDomUi = <Camera>(
   const system = createSystemMenu(t, ui, persistence, map.resetCamera, folds.fold, controls)
   document.body.append(
     hud.left, hud.right, tooltip, toast.element, toolbar.element, system.element, panel.element, reckoning.result, charter.element, confirm.element,
-    reckoning.element, share.element, visit.element, language.element, mapViews.list, mapViews.legend, foldButtons
+    reckoning.element, share.element, visit.element, language.element, mapViews.list, mapViews.legend, foldButtons, ...photo.elements
   )
 
   // A tap on the map folds the HUD and puts a toast away; a pan or a pinch, to look around with the goods or the guide open, does not.
@@ -243,8 +249,9 @@ export const createDomUi = <Camera>(
     {
       // The sheets over the map are modal (`modal` in kit/dom.ts) and the language menu answers its own Esc, so
       // the game hears Esc only with none of them open: it puts the sign-up's card away, and does nothing else.
+      // Photo mode answers its own Esc and V, and stands the game's keys down while it is open.
       escape: () => springCard.escape(),
-      blocked: () => ui.founding || reckoning.isOpen() || confirm.open() || share.isOpen() || language.isOpen() || visit.visiting()
+      blocked: () => ui.founding || reckoning.isOpen() || confirm.open() || share.isOpen() || language.isOpen() || visit.visiting() || photo.isOpen()
     },
     map.cancelStroke,
     controls
@@ -283,6 +290,7 @@ export const createDomUi = <Camera>(
       springCard.sync(s)
     }
     map.sync()
+    photo.sync()
     const screenPointer = map.pointer()
     // A stroke being drawn says what it lays and costs.
     const text = ui.dragFrom && ui.stroke !== "cancel" && town.stroke ? town.stroke : town.tooltip
