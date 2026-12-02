@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { MapInput, type CameraWords } from "../src/render/pixi3d/input.ts"
+import type { GameScene } from "../src/render/pixi3d/scene.ts"
 import { blankInteraction, blankShown } from "../src/view/contracts.ts"
 
 test("dragging over a held touch stroke holds the new stroke for confirmation", (t) => {
@@ -38,7 +39,7 @@ test("dragging over a held touch stroke holds the new stroke for confirmation", 
     inputAt: (x: number, y: number) => ({ at: groundAt(x, y), hit: null }),
     pan() {}, rotate() {}, zoomAt() {}, zoomBy() {}, resetCamera() {}
   }
-  const input = new MapInput(scene, ui, blankShown(), {
+  const input = new MapInput(scene as unknown as GameScene, ui, blankShown(), {
     camera: cameraWords, tapAgain() {}, blocked: () => false
   })
   t.after(() => input.dispose())

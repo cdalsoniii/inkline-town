@@ -1,19 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { Edit } from "../src/game/edits.ts"
-import { headless } from "../src/game/headless.ts"
-import { Game } from "../src/game/schema.ts"
 import { blankInteraction } from "../src/view/contracts.ts"
-import { frameAccess, frameOf } from "../src/view/frame.ts"
+import type { Frame } from "../src/view/frame.ts"
 import { applyGestures } from "../src/view/interaction/gestures.ts"
-import { en } from "../src/i18n/index.ts"
-
-const GestureFrame = Game.Inspector("Town/GestureFrame", frameAccess, ({ queries, resources }) => frameOf(queries, resources, en))
 
 for (const tool of ["road", "pave", "home", "ground"] as const) {
   test(`cancelling a ${tool} stroke before the next frame never sends a build edit`, () => {
-    const town = headless({ size: "small", term: 45, land: "fair", seed: 11 })
-    const frame = town.runtime.inspect(GestureFrame)
+    // A road, a row of homes, paving, or park ground is decided from the gesture alone.
+    const frame = { t: { view: {} } } as Frame
     const ui = blankInteraction()
     ui.tool = tool
     const edits: Array<Edit> = []

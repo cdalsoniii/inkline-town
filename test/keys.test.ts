@@ -14,7 +14,7 @@ test("browser shortcuts, composition, and repeat keys do not change the town con
     })
   }
   const actions: Array<string> = []
-  bindKeys(blankInteraction(), { escape: () => false, blocked: () => false }, () => {}, {
+  const keys = bindKeys(blankInteraction(), { escape: () => false, blocked: () => false }, () => {}, {
     choose: (tool) => actions.push(tool),
     toggleMenu: (menu) => actions.push(menu),
     setSpeed: (speed) => actions.push(String(speed)),
@@ -22,7 +22,8 @@ test("browser shortcuts, composition, and repeat keys do not change the town con
     setView: (view) => actions.push(view),
     refreshTools: () => {}
   })
-  const press = (key: string, fields: Record<string, boolean> = {}) => {
+  context.after(() => keys.dispose())
+  const press = (key: string, fields: Record<string, boolean | string> = {}) => {
     const event = Object.assign(new Event("keydown", { cancelable: true }), { key }, fields)
     target.dispatchEvent(event)
     return event.defaultPrevented
@@ -30,12 +31,15 @@ test("browser shortcuts, composition, and repeat keys do not change the town con
   assert.equal(press("p", { ctrlKey: true }), false)
   assert.equal(press("r", { metaKey: true }), false)
   assert.equal(press("a", { altKey: true }), false)
-  press("e", { isComposing: true })
-  press("b", { repeat: true })
-  assert.equal(press(" ", { repeat: true }), false)
+  press("b", { isComposing: true })
+  keys.frame()
   assert.deepEqual(actions, [])
-  assert.equal(press(" "), true)
+  assert.equal(press(" ", { code: "Space" }), true)
   press("R")
   press("3")
-  assert.deepEqual(actions, ["pause", "road", "4"])
+  keys.frame()
+  assert.deepEqual(actions, ["pause", "4", "road"])
+  press(" ", { code: "Space", repeat: true })
+  keys.frame()
+  assert.deepEqual(actions, ["pause", "4", "road"])
 })

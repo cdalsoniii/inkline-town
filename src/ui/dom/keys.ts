@@ -30,9 +30,17 @@ export const bindKeys = (
   for (const view of Object.keys(mapViews) as Array<MapViewId>)
     letters.set(mapViews[view].key.toLowerCase(), () => controls.setView(ui.view === view ? "none" : view))
 
+  // Alt is a browser shortcut (and the map's rotate modifier); a key still composing an IME character is the page's.
+  // This runs before the action listeners, so those keys are neither taken nor prevented.
+  const leaveToPage = (event: Event) => {
+    const key = event as KeyboardEvent
+    if (key.altKey || key.isComposing) event.stopImmediatePropagation()
+  }
+  const host = window
+  host.addEventListener("keydown", leaveToPage)
   // Each letter is its own action, named by the letter.
-  const letterKeys = Keyboard.actions(window, Object.fromEntries([...letters.keys()].map((letter): [string, Keyboard.Keys] => [letter, [letter]])))
-  const keys = Keyboard.actions(window, {
+  const letterKeys = Keyboard.actions(host, Object.fromEntries([...letters.keys()].map((letter): [string, Keyboard.Keys] => [letter, [letter]])))
+  const keys = Keyboard.actions(host, {
     pause: [" "],
     speed1: ["1"],
     speed2: ["2"],
@@ -61,6 +69,7 @@ export const bindKeys = (
       for (const [letter, act] of letters) if (typed[letter]?.pressed) act()
     },
     dispose: () => {
+      host.removeEventListener("keydown", leaveToPage)
       keys.dispose()
       letterKeys.dispose()
     }
