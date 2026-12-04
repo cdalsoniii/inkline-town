@@ -127,8 +127,12 @@ export interface Upgrade {
 export type Level = 0 | 1 | 2
 
 /** The upgrade a building at `level` stands as (`undefined`: none), and the one it could have next. */
-export const upgradeAt = (kind: Pick<Kind, "upgrade">, level: number): Upgrade | undefined =>
-  level <= 0 ? undefined : level === 1 ? kind.upgrade : kind.upgrade?.next
+export const upgradeAt = (kind: Pick<Kind, "upgrade">, level: number): Upgrade | undefined => {
+  if (level <= 0) return undefined
+  if (level === 1) return kind.upgrade
+  if (level === 2) return kind.upgrade?.next
+  return undefined
+}
 export const nextUpgrade = (kind: Pick<Kind, "upgrade">, level: number): Upgrade | undefined => upgradeAt(kind, level + 1)
 
 /**

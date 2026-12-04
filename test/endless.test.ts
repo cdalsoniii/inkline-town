@@ -7,7 +7,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { amounts, FACE_TICKS, goodIds, kinds, ranks, stepsOf, YEARS_PER_TERM } from "../src/game/content/index.ts"
+import { amounts, FACE_TICKS, goodIds, kinds, nextUpgrade, ranks, stepsOf, YEARS_PER_TERM } from "../src/game/content/index.ts"
 import { canPlace, GridBuilder } from "../src/game/world/grid.ts"
 import { goalsOf, nextRank, scoreOf } from "../src/game/rules/goals.ts"
 import { headless, type Snapshot } from "../src/game/headless.ts"
@@ -155,6 +155,32 @@ test("the town hall becomes a guildhall from its own stores, and the guildhall a
   const city = hallOf(t.snapshot())
   assert.deepEqual(city.components["Town/Upgraded"], { level: 2 }, JSON.stringify(city.components["Town/Works"]))
   assert.equal(city.components["Town/Inventory"].cap, kinds.townhall.upgrade!.next!.cap)
+})
+
+test("a city hall cannot upgrade again and stays saveable", () => {
+  const t = headless(charter)
+  t.run(1)
+  const hallOf = (s: Snapshot) => s.entities.find((e) => e.components["Town/TownHall"])!
+  let cell = { x: 0, y: 0 }
+  t.change((s) => {
+    s.resources["Town/Fate"].rank = 2
+    s.resources["Town/Treasury"].coins = 5000
+    const hall = hallOf(s)
+    cell = hall.components["Town/Tile"]
+    hall.components["Town/Inventory"].stock = { ...hall.components["Town/Inventory"].stock, planks: 90, stone: 140, tools: 30, cloth: 30 }
+  })
+  t.edit({ type: "upgrade", cell })
+  t.run(150)
+  t.edit({ type: "upgrade", cell })
+  t.run(300)
+  assert.deepEqual(hallOf(t.snapshot()).components["Town/Upgraded"], { level: 2 })
+  t.edit({ type: "upgrade", cell })
+  t.run(300)
+  const after = hallOf(t.snapshot())
+  assert.deepEqual(after.components["Town/Upgraded"], { level: 2 })
+  assert.ok(!after.components["Town/Works"])
+  t.snapshot()
+  assert.equal(nextUpgrade(kinds.townhall, 2), undefined)
 })
 
 test("once a term runs out, the next one carries on the same town", () => {
