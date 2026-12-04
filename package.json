@@ -44,6 +44,7 @@
     "pixi.js": "^8.23.0"
   },
   "devDependencies": {
+    "@oxlint/binding-darwin-x64": "1.92.0",
     "@typeonce/oxlint-plugin-ritmo": "0.28.0",
     "@typeonce/ritmo-devtools": "0.28.0",
     "@types/node": "25.5.0",
